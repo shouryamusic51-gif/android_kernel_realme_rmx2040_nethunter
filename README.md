@@ -106,3 +106,24 @@ The compiled kernel is generated at `out/arch/arm64/boot/Image`.
 - **Kali NetHunter** (`kali-nethunter-kernel`) for the 4.14 patches and drivers
 - **Magisk** (`magiskboot`) for on-device boot image unpacking/repacking
 ￼Enter
+
+---
+
+## Release v6 (`narzo10-nh-v6-boot.img`)
+
+- **Device:** Realme Narzo 10 (`RMX2040`, MT6769V/CU / Helio G80, Android 11)
+- **Kernel:** Linux `4.14.186` (Kali NetHunter)
+
+### Changes in v6
+- **Bluetooth (`bluebinder` / VHCI) fix:** Patched `net/bluetooth/hci_core.c` (`hci_init4_req`) to skip `HCI_OP_READ_SYNC_TRAIN_PARAMS` (`0x03|0x0077`), which returned `Status: Unknown HCI Command (0x01)` (`EBADRQC` / error `56`) on the MediaTek vendor BT HAL.
+- **Enabled in `arch/arm64/configs/oppo6769_defconfig`:**
+  - `CONFIG_BT_HCIVHCI=y`, `CONFIG_RFKILL=y`, `CONFIG_BT_BNEP=y`, `CONFIG_USB_CONFIGFS_ECM=y`
+  - `CONFIG_CAN=y`, `CONFIG_CAN_RAW=y`, `CONFIG_CAN_BCM=y`, `CONFIG_CAN_GW=y`, `CONFIG_CAN_DEV=y`, `CONFIG_CAN_VCAN=y`, `CONFIG_CAN_SLCAN=y`, `CONFIG_CAN_GS_USB=y`
+- **Build script (`build_local.sh`):** Lowered parallelism from `-j4` to `-j2` for stability on 4 GB RAM.
+
+### Hardware Verified on v6
+- **External Wi-Fi Adapter:** TP-Link Archer T2U Plus (AC600, `RTL8821AU`, `2357:0120`) confirmed working via `CONFIG_88XXAU=y` (`wlan2`, monitor mode verified).
+- **Internal Bluetooth:** Confirmed working via `bluebinder` + BlueZ (`/dev/vhci`, `/dev/rfkill`, `/dev/stpbt`) — BR/EDR pairing/bonding, A2DP audio (`110b`), AVRCP (`110c`/`110e`), and HFP (`111e`/`111f`) verified.
+
+### Flashing Note
+Flash `narzo10-nh-v6-boot.img` via `fastboot` preserving Magisk ramdisk, header version 2, and `VBMETA`.
